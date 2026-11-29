@@ -1,0 +1,15 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker,{ruleMatch} from "./worker.mjs";
+const host="https://valuelens.sayyidkhan92.workers.dev";
+const env={ASSETS:{fetch:async r=>new Response(new URL(r.url).pathname)},DB:{prepare(sql){assert.match(sql,/SELECT public_evidence FROM profile/);return {first:async()=>({public_evidence:"Built AI workflow prototypes and tested integrations.",private_evidence:"PRIVATE_SECRET_SENTINEL"})}}},ACCESS_ISSUER:"https://sayyidkhan92.cloudflareaccess.com",ACCESS_AUD:"expected"};
+const req=(p,method="GET",data,headers={})=>worker.fetch(new Request(host+p,{method,headers:{...(data?{"content-type":"application/json"}:{}),...headers},body:data?JSON.stringify(data):undefined}),env);
+test("public homepage",async()=>assert.equal(await(await req("/")).text(),"/index.html"));
+test("owner routes deny anonymous and spoofed identity",async()=>{for(const p of ["/owner","/owner/","/owner/api/profile","/owner.html"])assert.equal((await req(p,"GET",undefined,{"oai-authenticated-user-email":"fake@example.com","Cf-Access-Jwt-Assertion":"fake.token.signature"})).status,401)});
+test("private update denies anonymous",async()=>assert.equal((await req("/owner/api/profile","POST",{action:"publish",text:"foo",confirmed:true},{Origin:host})).status,401));
+test("profile status exposes no evidence",async()=>assert.deepEqual(await(await req("/api/profile")).json(),{published:true}));
+test("matching uses only approved evidence and ignores injected resume",async()=>{const r=await req("/api/match","POST",{need:"AI workflow",resume:"PRIVATE_SECRET_SENTINEL"},{Origin:host});const d=await r.json();assert.equal(d.mode,"keyword");assert.ok(d.items[0][2].includes("Built AI workflow"));assert.doesNotMatch(JSON.stringify(d),/PRIVATE_SECRET_SENTINEL/)});
+test("cross-origin match denied",async()=>assert.equal((await req("/api/match","POST",{need:"AI"},{Origin:"https://other.example"})).status,403));
+test("empty evidence does not invent claims",()=>assert.equal(ruleMatch("","AI").items.length,0));
+test("legacy extraction API disabled",async()=>assert.equal((await req("/api/extract","POST",{file:"x"},{Origin:host})).status,404));
+test("health is anonymous and AI is disabled without credentials",async()=>assert.deepEqual(await(await req("/api/health")).json(),{ok:true,mode:"approved-evidence",ownerAuth:"required",aiConfigured:false}));

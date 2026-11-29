@@ -1,0 +1,8 @@
+# ValueLens — independent Cloudflare deployment
+The original root index.html and Python server remain unchanged. This deployment uses Workers, static assets and D1. The owner workspace uses Cloudflare Access, signed JWT verification, a fixed hostname and audience, and same-origin writes. Private résumé evidence is stored separately from explicitly approved public evidence. Public match queries read only approved evidence and never the private résumé. No personal information or real résumé is committed. Public profile is initially empty; visitors see a clearly labelled fictional sample until the owner publishes evidence.
+
+PDF, DOCX, TXT and Markdown are extracted locally in the owner's browser. Scanned PDFs require OCR elsewhere. Review and remove sensitive information before publishing. The owner can save private evidence, publish separately or unpublish. An email-address filter is a supplemental guard, not a guarantee that all sensitive information is detected.
+
+Run on Node 24: npm install, npm test, npm run build, npm run deploy. D1 migrations are in migrations/. Git integration uses the cloudflare/ directory. For optional generative matching, configure OPENAI_API_KEY as a Worker secret and OPENAI_MODEL as a runtime variable (not committed). Calls use only public evidence and visitor text, with a 30-request global UTC daily cap and bounded output. AI is not enabled by default; normal operation uses deterministic keyword matching. No ChatGPT subscription inference is assumed. Do not put a secret in GitHub. The original Python local prototype remains available.
+
+Authenticated owner workflow and file extraction must be checked in a real browser before relying on them. Keep the existing source and data backups.
