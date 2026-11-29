@@ -6,7 +6,7 @@ export default defineConfig({
   compatibilityDate: "2026-11-28",
   workersDev: true,
   previewUrls: false,
-  assets: { htmlHandling: "none", notFoundHandling: "none", runWorkerFirst: ["/", "/owner", "/owner/*", "/api/*"] },
+  assets: { htmlHandling: "none", notFoundHandling: "none", runWorkerFirst: ["/", "/owner", "/owner/*", "/owner.html", "/api/*"] },
   env: {
    ASSETS: bindings.assets(),
    DB: bindings.d1({name:"valuelens",id:"667506aa-6e0c-492a-b150-eb2cf73baf73"}),
